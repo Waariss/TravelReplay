@@ -8,7 +8,7 @@ export const frameRates = [30, 60] as const
 export type FrameRate = (typeof frameRates)[number]
 const recorderRate = 30
 type Size = { width: number; height: number }
-export type Encoder = { format: 'mp4' | 'webm'; codec: 'avc' | 'vp9' | 'vp8'; recorder?: string }
+export type Encoder = { format: 'mp4' | 'webm'; codec: 'avc' | 'vp9' | 'vp8'; fullCodecString?: string; recorder?: string }
 
 function videoBitrate({width,height}: Size, fps: FrameRate) {
   const base = width*height >= 1080*1080 ? 11_000_000 : 6_000_000
@@ -21,9 +21,15 @@ export async function encoders(size: Size, fps: FrameRate) {
   const recordable = fps === recorderRate && typeof MediaRecorder !== 'undefined' && !!HTMLCanvasElement.prototype.captureStream
   for (const codec of ['avc','vp9','vp8'] as const) {
     const format = codec === 'avc' ? 'mp4' : 'webm'
+    // A level based only on frame dimensions undershoots the macroblock rate at
+    // 60 fps. WebKit can silently downscale the bitstream even with correct metadata.
+    // Use Constrained Baseline level 3.2 (720p) or 4.2 (1080p) for high frame rates.
+    const fullCodecString = codec === 'avc' && fps === 60
+      ? (Math.min(size.width,size.height) === 1080 ? 'avc1.42402a' : 'avc1.424020')
+      : undefined
     if (typeof VideoEncoder !== 'undefined' &&
-        await canEncodeVideo(codec,{ ...size, frameRate: fps, bitrate: videoBitrate(size,fps) }).catch(() => false)) {
-      list.push({format, codec})
+        await canEncodeVideo(codec,{ ...size, fullCodecString, frameRate: fps, bitrate: videoBitrate(size,fps) }).catch(() => false)) {
+      list.push({format, codec, fullCodecString})
     }
     const mime = 'video/' + format + ';codecs=' + (codec === 'avc' ? 'avc1.420028' : codec)
     if (recordable && MediaRecorder.isTypeSupported(mime)) list.push({ format, codec, recorder:mime })
@@ -62,7 +68,7 @@ export async function encode(job: Job, choice: Encoder) {
     format: choice.format === 'mp4' ? new Mp4OutputFormat() : new WebMOutputFormat(),
     target: new BufferTarget(),
   })
-  const source = new CanvasSource(canvas, {codec:choice.codec,bitrate})
+  const source = new CanvasSource(canvas, {codec:choice.codec,fullCodecString:choice.fullCodecString,bitrate})
   output.addVideoTrack(source, {frameRate:fps})
   await output.start()
   try {

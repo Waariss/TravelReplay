@@ -1,6 +1,7 @@
+import { execFileSync, spawnSync } from 'node:child_process'
 import { test, expect, type Page } from '@playwright/test'
 import { readFile, stat } from 'node:fs/promises'
-import { demo, journey, km, serialize } from '../src/route'
+import { demo, journey, km, sample, serialize } from '../src/route'
 
 const button = (p:Page, name:string) => p.getByRole('button',{name,exact:true})
 async function load(page: Page) {
@@ -303,5 +304,38 @@ test('ground estimates avoid open water and the credit is optional', async ({pag
   await page.getByLabel(/Transport from Bangkok/).selectOption('Airplane')
   await button(page,'Export video').click()
   await expect(credit).not.toBeChecked()
+  expect(errors).toEqual([])
+})
+
+test('60 fps portrait export retains the selected coded dimensions', async ({page},info) => {
+  test.skip(spawnSync('ffprobe',['-version']).status !== 0,'Install ffprobe to inspect the video bitstream')
+  const errors = await load(page)
+  for (const name of ['Tokyo, stop 5','Sydney, stop 4','Denpasar, stop 3']) await button(page,'Remove '+name).click()
+  await page.getByLabel('Playback speed').selectOption('2')
+  await page.getByLabel('Video aspect ratio').selectOption('9:16')
+  await button(page,'Export video').click()
+  await button(page,'60 fps').click()
+  await page.getByRole('checkbox',{name:/Made with TravelReplay/}).uncheck()
+  const status = page.getByRole('dialog').getByRole('status')
+  await expect(status).toHaveText(/MP4 video|WebM|WebCodecs/)
+  if (await button(page,'Create video').isDisabled()) {
+    await expect(status).toContainText('WebCodecs')
+    return
+  }
+  await button(page,'Create video').click()
+  const save = page.getByRole('button',{name:/Download (MP4|WebM)/})
+  await expect(save).toBeVisible({timeout:210000})
+  const download = page.waitForEvent('download')
+  await save.click()
+  const file = await download
+  const path = info.outputPath(file.suggestedFilename())
+  await file.saveAs(path)
+  // WebKit can report the requested display dimensions after downscaling.
+  // Verify the coded frames and count, independently of container metadata.
+  const details = execFileSync('ffprobe',['-v','error','-select_streams','v:0',
+    '-show_entries','frame=width,height','-of','json',path],{encoding:'utf8'})
+  const frames = JSON.parse(details).frames
+  expect(frames).toHaveLength(Math.round(journey(sample().slice(0,2)).duration / 2 * 60))
+  expect(frames.every((frame:{width:number,height:number}) => frame.width===720 && frame.height===1280)).toBe(true)
   expect(errors).toEqual([])
 })

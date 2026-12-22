@@ -66,7 +66,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-Browser tests prefer installed Google Chrome on Linux and otherwise use Playwright Chromium. They exercise downloads and can take several minutes. To test the built site, run `REPLAY_PREVIEW=1 npm run e2e` after building. To render a sample, run `REPLAY_PREVIEW=1 REPLAY_SAMPLE=1 npm run e2e -- -g "render sample"`. Output goes to `test-results/`. Two developer-only capture tests require explicit input.
+Browser tests prefer installed Google Chrome on Linux and otherwise use Playwright Chromium. They exercise downloads and can take several minutes. With `ffprobe` on your PATH, an additional test checks every decoded frame of a 60 fps export for silent resolution changes. To test the built site, run `REPLAY_PREVIEW=1 npm run e2e` after building. To render a sample, run `REPLAY_PREVIEW=1 REPLAY_SAMPLE=1 npm run e2e -- -g "render sample"`. Output goes to `test-results/`. Two developer-only capture tests require explicit input.
 
 ## How it works
 
