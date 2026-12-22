@@ -9,14 +9,18 @@ import { loadAssets, type Assets } from './globe/assets'
 import { download, parseRoute, sample, serialize } from './route'
 import type { Aspect } from './format'
 import { useJourney } from './useJourney'
+import { analyticsAvailable, count } from './analytics'
+import { AnalyticsConsent } from './AnalyticsConsent'
 import './styles.css'
 
+const showAnalytics = analyticsAvailable()
 const ExportDialog = lazy(() => import('./ExportDialog'))
 
 function App() {
   const [stops,setStops] = useState(sample)
   const [aspect,setAspect] = useState<Aspect>(() => matchMedia('(max-width: 800px)').matches ? '9:16' : '16:9')
   const [speed,setSpeed] = useState(1)
+  const [preferences,setPreferences] = useState(false)
   const trip = useJourney(stops)
   const data = useMemo(() => scene(trip),[trip])
   const [assets,setAssets] = useState<Assets & {scene?:typeof data}>()
@@ -36,7 +40,9 @@ function App() {
     input.value = ''
     if (!selected) return
     try {
-      setStops(parseRoute(await selected.text()))
+      const imported = parseRoute(await selected.text())
+      setStops(imported)
+      if (imported.length) count('trip_started')
       setError('')
     } catch (e) {
       setError(e instanceof SyntaxError ? 'Invalid JSON. Choose a saved TravelReplay route.' : (e as Error).message)
@@ -62,10 +68,12 @@ function App() {
         </button>
       </div>
     </header>
+    {showAnalytics && <AnalyticsConsent editing={preferences} close={()=>setPreferences(false)}/>}
     <main>
       <Preview scene={data} assets={assets} ready={trip.ready && assets?.scene === data} aspect={aspect} speed={speed} setSpeed={setSpeed}
         setAspect={setAspect} exporting={exporting} credit={credit}/>
-      <Editor trip={data.trip} update={setStops}/>
+      <Editor trip={data.trip} update={setStops}
+        analyticsSettings={showAnalytics ? ()=>setPreferences(true) : undefined}/>
     </main>
     {error && <div role="alert">{error}<button aria-label="Dismiss" onClick={() => setError('')}><X size={18}/></button></div>}
     {exporting && assets && <Suspense fallback={<div className="loader">Loading encoder…</div>}>

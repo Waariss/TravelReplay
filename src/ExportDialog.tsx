@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { count } from './analytics'
 import { Download, X } from 'lucide-react'
 import { aspects, clock, dimensions, filmDuration, type Aspect, type Resolution } from './format'
 import { download } from './route'
@@ -55,6 +56,7 @@ export default function ExportDialog({credit,setCredit,scene,assets,aspect,speed
         if (!controller.signal.aborted) {
           setVideo(result)
           setPercent(100)
+          count('video_created')
         }
         return
       } catch {
@@ -95,7 +97,10 @@ export default function ExportDialog({credit,setCredit,scene,assets,aspect,speed
       <progress value={percent} max="100"/>
       <p>Rendering {percent}% · Keep this tab open{current?.recorder ? ' and in the foreground for real-time recording' : ''}.</p>
     </>}
-    {video && current ? <button className="primary" onClick={() => download(video,'TravelReplay.'+current.format)}>
+    {video && current ? <button className="primary" onClick={() => {
+      download(video,'TravelReplay.'+current.format)
+      count('download_clicked')
+    }}>
       <Download size={19}/> Download {current.format === 'mp4' ? 'MP4' : 'WebM'}
     </button> : busy ? <button className="text" onClick={close}>Cancel export</button> :
       <button className="primary" disabled={!current} onClick={run}>Create video</button>}

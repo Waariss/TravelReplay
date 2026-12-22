@@ -118,8 +118,27 @@ select { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%;
 .totals svg { width: 1.55em; height: 1.55em }
 .totals strong { margin-left: auto; color: var(--ink); font-weight: 540 }
 .totals a { color: inherit; text-underline-offset: 3px }
-.meta { display:flex; gap:18px; margin-top:13px; color:var(--muted); font-size:13px }
+.meta { display:flex; flex-wrap:wrap; gap:8px 14px; margin-top:13px; color:var(--muted); font-size:13px }
 .meta a { text-decoration:none }
+.meta button { font:inherit; color:inherit }
+.analytics-notice {
+  display:flex; align-items:center; gap:20px; justify-content:space-between;
+  padding:12px var(--gutter); background:#1c1d20; border-bottom:1px solid var(--line);
+  font-size:14px; line-height:1.5; color:#d4d4d5; font-weight:430;
+}
+.analytics-notice strong { color:var(--ink); margin-right:.4em; font-weight:640 }
+.analytics-notice a { color:inherit; text-underline-offset:3px }
+.analytics-notice div { display:flex; gap:10px }
+.analytics-notice button { border:1px solid #696a6e; min-width:92px; min-height:40px; border-radius:5px; color:var(--ink); font-weight:550 }
+.analytics-notice button:hover { border-color:var(--accent) }
+@media (min-width:801px) {
+  #root:has(> .analytics-notice) { display:grid; grid-template-rows:auto auto minmax(0,1fr); height:100dvh }
+  .analytics-notice + main { height:auto }
+}
+@media (max-width:800px) {
+  .analytics-notice { flex-direction:column; align-items:stretch; gap:10px; padding:12px 16px; font-size:13px }
+  .analytics-notice button { flex:1 }
+}
 .meta a:hover, .meta a:focus-visible { color:var(--accent); text-decoration:underline }
 .totals p { font-size: 13px; line-height: 1.45; letter-spacing: -.01em; margin-bottom: 12px }
 .empty { text-align: center; padding: 48px 24px; color: var(--muted); font-size: 14px }

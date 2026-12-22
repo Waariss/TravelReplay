@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { count } from './analytics'
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -124,7 +125,7 @@ function Row({stop, index, leg, onMode, editTrack, remove}: RowProps) {
   </li>
 }
 
-export function Editor({trip, update}: { trip: Journey; update: (route:Stop[]) => void }) {
+export function Editor({trip, update, analyticsSettings}: { trip: Journey; update: (route:Stop[]) => void; analyticsSettings?: () => void }) {
   const [editing,setEditing] = useState<number>()
   const [previous, setPrevious] = useState<Stop[]>([])
   const list = useRef<HTMLDivElement>(null)
@@ -137,6 +138,7 @@ export function Editor({trip, update}: { trip: Journey; update: (route:Stop[]) =
   }
   function append(city: City) {
     update([...stops, visit(city)])
+    count('trip_started')
     requestAnimationFrame(() => list.current?.scrollTo({top:list.current.scrollHeight}))
   }
   return <aside aria-label="Route editor">
@@ -181,6 +183,7 @@ export function Editor({trip, update}: { trip: Journey; update: (route:Stop[]) =
       <nav className="meta" aria-label="Project links">
         <a href="https://github.com/Waariss/TravelReplay" target="_blank" rel="noreferrer">Source code</a>
         <a href={import.meta.env.BASE_URL+'about.html'} target="_blank" rel="noreferrer">Privacy &amp; credits</a>
+        {analyticsSettings && <button onClick={analyticsSettings} aria-controls="analytics-options">Analytics</button>}
       </nav>
     </div>
   </aside>

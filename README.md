@@ -27,7 +27,7 @@ Dashed routes illustrate a possible journey. The coarse grid can miss islands, b
 
 ## Privacy and export
 
-TravelReplay runs in the browser. City searches, route calculations, rendering and encoding happen on your device. The app has no backend, database, analytics, tracking scripts or third-party routing requests. The static host receives normal file requests. [Read how your data is handled](PRIVACY.md).
+TravelReplay runs in the browser. City searches, route calculations, rendering and encoding happen on your device. The app has no backend, database or third-party routing requests. Only the official public editor offers optional Google Analytics 4. It loads the tag after you choose Allow. Local copies and forks send no analytics. [Read how your data is handled](PRIVACY.md).
 
 The preview and export share the globe, models, labels and timeline. The encoder prefers H.264 MP4 and offers WebM when needed. The default is 30 fps. A compatible WebCodecs encoder is required for 60 fps. Where available, MediaRecorder can capture at a target of 30 fps in real time and may drop frames. Browsers without a compatible encoder can still save a route. Exports are silent.
 
@@ -67,6 +67,12 @@ npm run e2e
 ```
 
 Browser tests prefer installed Google Chrome on Linux and otherwise use Playwright Chromium. They exercise downloads and can take several minutes. With `ffprobe` on your PATH, an additional test checks every decoded frame of a 60 fps export for silent resolution changes. To test the built site, run `REPLAY_PREVIEW=1 npm run e2e` after building. To render a sample, run `REPLAY_PREVIEW=1 REPLAY_SAMPLE=1 npm run e2e -- -g "render sample"`. Output goes to `test-results/`. Two developer-only capture tests require explicit input.
+
+### Public usage counts
+
+For the official Pages deployment, the repository variable `GA4_MEASUREMENT_ID` holds the public web stream ID for TravelReplay. Leave it unset to disable the integration. The workflow passes it to Vite only at build time. Run the Pages workflow again after changing the variable. Do not store account credentials or API secrets here.
+
+Use a dedicated GA4 property and web stream with enhanced measurement turned off. The app sends one explicit page view and the events `trip_started`, `video_created` and `download_clicked` after opt-in. In [Google Analytics](https://analytics.google.com/), select TravelReplay and open Reports → Realtime to verify activity. Use the Events report for totals. The [tagged TikTok link](https://waariss.github.io/TravelReplay/?utm_source=tiktok) gives the source a fixed label. See [privacy notes](PRIVACY.md) for counting rules.
 
 ## How it works
 
