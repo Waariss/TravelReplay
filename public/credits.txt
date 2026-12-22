@@ -1,0 +1,72 @@
+TravelReplay
+© 2026 TravelReplay contributors | MIT | licenses/TravelReplay.txt
+
+Places and coordinates
+GeoNames geographical database, https://www.geonames.org/
+Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Source https://download.geonames.org/export/dump/cities5000.zip
+The subset in cities.json is population-sorted and converted to JSON. Only IDs,
+names, country and region codes, and coordinates are retained. Attribution also
+applies to the built-in routes. Place data is supplied without warranty.
+
+Earth
+Blue Marble Next Generation with Topography and Bathymetry, July 2004,
+NASA Earth Observatory, Reto Stöckli, NASA Goddard Space Flight Center.
+https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/
+Source https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x5400x2700.jpg
+Detail https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x21600x10800.jpg
+North regional source https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x21600x21600.D1.jpg
+South regional source https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x21600x21600.D2.jpg
+The larger maps were cropped into 900 x 900 tiles and packed as WebP in
+src/globe/terrain.bin. The detail archive includes selected
+500 m tiles for parts of Thailand, northern Vietnam, northern China, Fiji and
+southeastern Australia. All maps use
+directional lighting and color adjustment. No NASA endorsement is implied.
+https://science.nasa.gov/earth/faq/
+
+Geographic estimates
+Made with Natural Earth, https://www.naturalearthdata.com/
+1:10m Admin 0 Countries, Lakes, Roads and Railroads. Public domain.
+https://www.naturalearthdata.com/about/terms-of-use/
+Resampled and compressed into src/geography.bin by scripts/geography.py.
+These schematic paths are for illustration. Boundaries are generalized.
+
+Regional road and railway paths
+© OpenStreetMap contributors, https://www.openstreetmap.org/copyright
+Open Database License 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+The derived paths in src/tracks.json are available under ODbL 1.0.
+Download the data at https://github.com/Waariss/TravelReplay/blob/main/src/tracks.json
+These paths are estimates for a visual recap, with no warranty of navigation
+accuracy, road access, train or bus service, current conditions or GPS history.
+The map baselayer is NASA imagery. Place names and city centers use GeoNames.
+
+Prepared offline using BRouter 1.7.11 (separate build tool, not bundled)
+https://github.com/abrensch/brouter/releases/tag/v1.7.11
+https://brouter.de/brouter/segments4/ (regional extracts retrieved 2026-12-22)
+Roads use the car-fast profile, except Bangkok–Hua Hin which uses car-eco.
+Each direction was routed separately. The rail path follows railway=rail
+between station areas near 116.37639,39.86583 and 117.20306,39.13472.
+The 36 GeoJSON results were simplified in scripts/tracks.mjs with a 12 m
+tolerance and rounded to 5 decimal places. The key identifies the network
+and the two GeoNames IDs in travel order. Keep these notices with the data.
+
+Original artwork
+The TravelReplay orbit mark, vehicle meshes, renderer and motion are original
+project work covered by the MIT license in licenses/TravelReplay.txt.
+Vehicle geometry is authored directly in src/globe/models.ts.
+
+Bundled third-party projects (license texts in the adjacent licenses directory)
+React, React DOM and Scheduler | MIT | licenses/react.txt
+https://github.com/facebook/react
+dnd kit (core, utilities, accessibility and sortable) | MIT | licenses/dnd-kit.txt
+https://github.com/clauderic/dnd-kit
+tslib | 0BSD | licenses/tslib.txt
+https://github.com/microsoft/tslib
+Flags by @catamphetamine | MIT | licenses/country-flag-icons.txt
+https://github.com/catamphetamine/country-flag-icons
+Lucide and derived Feather icons for editor controls
+ISC and MIT | licenses/lucide.txt | https://lucide.dev/
+Inter by the Inter Project Authors via Fontsource | OFL 1.1 | licenses/inter.txt
+https://rsms.me/inter/
+Mediabunny by Vanilagy and contributors, unmodified | MPL 2.0 | licenses/mediabunny.txt
+Source https://github.com/Vanilagy/mediabunny and https://www.npmjs.com/package/mediabunny/v/1.66.8
