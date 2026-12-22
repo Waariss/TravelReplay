@@ -63,16 +63,18 @@ export function applyChoice(choice: Choice | null) {
     analytics_storage:'granted', ad_storage:'denied',
     ad_user_data:'denied', ad_personalization:'denied',
   })
-  tag('js',new Date())
+  // Set the page and cookie scope before the Google tag initializes. Its
+  // automatic page view is the only one for this single-page editor.
   const tiktok = new URLSearchParams(location.search).get('utm_source') === 'tiktok'
-  tag('config',id,{
-    send_page_view:false, allow_google_signals:false, allow_ad_personalization_signals:false,
+  tag('set',{
+    allow_google_signals:false, allow_ad_personalization_signals:false,
     page_title:'TravelReplay', page_location:editor, page_referrer:'',
     cookie_prefix:'travelreplay', cookie_domain:'none', cookie_path:'/TravelReplay/',
     cookie_flags:'SameSite=Lax;Secure', cookie_expires:60*60*24*90,
     ...(tiktok ? {campaign_source:'tiktok',campaign_medium:'social'} : {}),
   })
-  tag('event','page_view',{send_to:id})
+  tag('js',new Date())
+  tag('config',id)
   const script = document.createElement('script')
   script.async = true
   script.referrerPolicy = 'no-referrer'

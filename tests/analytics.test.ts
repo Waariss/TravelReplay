@@ -65,7 +65,8 @@ describe('public analytics consent',()=>{
     expect(api.append).toHaveBeenCalledWith(expect.objectContaining({
       src:'https://www.googletagmanager.com/gtag/js?id='+id,referrerPolicy:'no-referrer',
     }))
-    expect(api.messages().filter(e=>e[0]==='event')).toEqual([['event','page_view',{send_to:id}]])
+    expect(api.messages().map(e=>e[0])).toEqual(['consent','set','js','config'])
+    expect(api.messages().at(-1)).toEqual(['config',id])
   })
   it('counts fixed events without campaign IDs, full URLs or route data',async()=>{
     const api = await setup(editor+'?utm_source=tiktok&utm_campaign=private&city=secret#track')
@@ -79,13 +80,14 @@ describe('public analytics consent',()=>{
     expect(events[0]).toEqual(['consent','default',{
       analytics_storage:'granted',ad_storage:'denied',ad_personalization:'denied',ad_user_data:'denied',
     }])
-    expect(events.find(args=>args[0]==='config')).toEqual(['config',id,expect.objectContaining({
-      send_page_view:false,page_location:editor,page_referrer:'',campaign_source:'tiktok',
+    expect(events[1]).toEqual(['set',expect.objectContaining({
+      cookie_prefix:'travelreplay',cookie_domain:'none',cookie_expires:7776000,
+      page_location:editor,page_referrer:'',campaign_source:'tiktok',campaign_medium:'social',
       allow_google_signals:false,allow_ad_personalization_signals:false,cookie_path:'/TravelReplay/',
     })])
     expect(JSON.stringify(events)).not.toMatch(/private|secret|track|example.org/)
     expect(events.filter(e=>e[0]==='event').map(e=>e[1])).toEqual([
-      'page_view','trip_started','video_created','download_clicked','download_clicked',
+      'trip_started','video_created','download_clicked','download_clicked',
     ])
   })
   it('stops counting on withdrawal and leaves other site cookies alone',async()=>{
@@ -100,7 +102,8 @@ describe('public analytics consent',()=>{
     api.applyChoice('allow')
     expect(api.append).toHaveBeenCalledOnce()
     expect(api.browser['ga-disable-'+id]).toBe(false)
-    expect(api.messages().filter(e=>e[1]==='page_view')).toHaveLength(1)
+    expect(api.messages().filter(e=>e[0]==='config')).toHaveLength(1)
+    expect(api.messages().filter(e=>e[1]==='page_view')).toHaveLength(0)
   })
   it('defaults to no decision if browser storage is disabled or malformed',async()=>{
     const api = await setup()
